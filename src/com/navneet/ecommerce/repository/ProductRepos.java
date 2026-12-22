@@ -3,6 +3,8 @@ package com.navneet.ecommerce.repository;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.navneet.ecommerce.exception.ProductNotFoundException;
 import com.navneet.ecommerce.model.Product;
@@ -43,12 +45,26 @@ public class ProductRepos {
 	 */
 	public static Product getProductsByName(String productName) throws ProductNotFoundException {
 
-		Iterator itr = products.iterator();
-		while (itr.hasNext()) {
-			Product p = (Product) itr.next();
-			if (p.getProductName().equals(productName))
-				return p;
+//		Iterator itr = products.iterator();
+//		while (itr.hasNext()) {
+//			Product p = (Product) itr.next();
+//			if (p.getProductName().equals(productName))
+//				return p;
+//		}
+
+		String prefix = productName;
+		String regex = "\\b" + Pattern.quote(prefix) + "\\w*";
+		Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+		for (int i = 0; i < products.size(); i++) {
+			Product product = products.get(i);
+			String pName = product.getProductName();
+
+			Matcher matcher = pattern.matcher(pName);
+			if (matcher.find())
+				return products.get(i);
+
 		}
+
 		throw new ProductNotFoundException("No such Product exist by that name");
 	}
 
@@ -69,14 +85,14 @@ public class ProductRepos {
 			return listByCategory;
 		else
 			throw new ProductNotFoundException("No such Product exist by that category");
-	}   
-	
-	public static void updateProductPrice(String ProdName , int newPrice) {
+	}
+
+	public static void updateProductPrice(String ProdName, int newPrice) {
 		for (int i = 0; i < products.size(); i++) {
 			if (products.get(i).getProductName().equals(ProdName))
 				products.get(i).setPrice(newPrice);
 
-		}  
+		}
 	}
 
 	public static void deleteProductByName(String ProdName) {
@@ -84,8 +100,8 @@ public class ProductRepos {
 			if (products.get(i).getProductName().equals(ProdName))
 				products.remove(i);
 
-		}    
-		
+		}
+
 	}
 
 }

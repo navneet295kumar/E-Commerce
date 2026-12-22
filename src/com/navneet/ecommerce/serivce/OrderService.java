@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import com.navneet.ecommerce.exception.InsufficientStockException;
+import com.navneet.ecommerce.exception.InvalidOrderIdException;
 import com.navneet.ecommerce.exception.ProductNotFoundException;
 import com.navneet.ecommerce.model.CartItem;
 import com.navneet.ecommerce.model.Customer;
@@ -74,7 +75,7 @@ public class OrderService {
 
 	}
 
-	public void cancelOrder(int orderId) throws ProductNotFoundException {
+	public void cancelOrder(int orderId) throws ProductNotFoundException, InvalidOrderIdException {
 
 		Order order = OrderRepos.deleteOrderById(orderId);
 		if (order != null) {
@@ -95,6 +96,7 @@ public class OrderService {
 				product.setInventoryQuantity(newIncreasedInventory);
 			}
 		}
+		else throw new InvalidOrderIdException("no order exit to that orderId");
 
 	}
 

@@ -1,9 +1,11 @@
 package com.navneet.ecommerce.serivce;
 
+import java.beans.Customizer;
 import java.util.Iterator;
 import java.util.List;
 
 import com.navneet.ecommerce.exception.ProductNotFoundException;
+import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
 import com.navneet.ecommerce.repository.ProductRepos;
 
@@ -18,24 +20,25 @@ public class ProductService {
 	}
 
 	
-	public void viewById(int id) {
+	public Product viewById(int id) {
+		
 		try {
-			System.out.println(ProductRepos.getProductsbyId(id));
+		  return ProductRepos.getProductsbyId(id);
 
 		} catch (ProductNotFoundException e) {
 			e.printStackTrace();
 		}
-
+		return null;
+      
 	}
 
 	public Product viewByName(String name) {
-		Product p;
+		
 		try {
-			p = ProductRepos.getProductsByName(name);
-			System.out.println(p);
-			return p;
+			return ProductRepos.getProductsByName(name);
+			
 		} catch (ProductNotFoundException e) {
-			e.printStackTrace();
+			System.err.println(e);;
 		}
 		return null;
 
@@ -54,6 +57,7 @@ public class ProductService {
 	}
 
 	public void updateProductPrice(String name, int newPrice) {
+		
 		ProductRepos.updateProductPrice(name, newPrice);
 
 	}

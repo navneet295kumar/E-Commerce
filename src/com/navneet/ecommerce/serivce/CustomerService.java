@@ -5,6 +5,9 @@ import java.util.Map.Entry;
 
 import com.navneet.ecommerce.exception.CustomerNotFoundException;
 import com.navneet.ecommerce.exception.InsufficientStockException;
+import com.navneet.ecommerce.exception.InvalidOrderIdException;
+import com.navneet.ecommerce.exception.ProductNotFoundException;
+import com.navneet.ecommerce.exception.UnAuthorizedUserException;
 import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
 import com.navneet.ecommerce.repository.CustomerRepos;
@@ -13,21 +16,21 @@ public class CustomerService {
 
 	private Customer customer;
 	private CartService cartService;
+	private static CustomerRepos customerRepos = new CustomerRepos();
+	private static ProductService productService = new ProductService();
+	private static OrderService orderService = new OrderService();
 
 	public CustomerService(Customer cus) {
 		this.customer = cus;
 		this.setCartService(new CartService(cus));
 	}
 
-	private static CustomerRepos customerRepos = new CustomerRepos();
-	private static ProductService productService = new ProductService();
-	private static OrderService orderService = new OrderService();
 
 	public void addProduct(Product p) {
 		if (customer.isAdminStatus() == true)
 			productService.addProduct(p);
 		else
-			System.out.println("Not Authorized...");
+			System.err.println("Not Authorized...");
 	}
 
 	public static void register(Customer customer) {
@@ -57,62 +60,95 @@ public class CustomerService {
 		}
 	}
 
-	public void viewAllProduct() {
+	public void viewAllProduct() throws UnAuthorizedUserException {
 		if (customer.isLogginStatus() == true || customer.isAdminStatus() == true)
 			productService.viewAll();
 		else
-			System.out.println("Access... Denied..doLogin");
+			throw new UnAuthorizedUserException("Access... Denied..doLogin");
+			
 	}
 
-	public void viewByProductId(int id) {
+	public void viewByProductId(int id) throws UnAuthorizedUserException {
 		if (customer.isLogginStatus() == true)
 			productService.viewById(id);
 		else
-			System.out.println("Access... Denied..doLogin");
+			throw new UnAuthorizedUserException("Access... Denied..doLogin");
+		
 	}
 
-	public Product viewByProductName(String name) {
+	public Product viewByProductName(String name) throws UnAuthorizedUserException {
 		Product aProduct;
 		if (customer.isLogginStatus() == true || customer.isAdminStatus() == true) {
 			aProduct = productService.viewByName(name);
 			return aProduct;
 		} else
-			System.out.println("Access... Denied..doLogin");
+			throw new UnAuthorizedUserException("Access... Denied..doLogin");
+		
 
-		return null;
+		
 	}
 
 	public void viewByCategory(String category) {
 		if (customer.isLogginStatus() == true)
 			productService.viewByCategory(category);
 		else
-			System.out.println("Access... Denied..doLogin");
+			System.err.println("Access... Denied..doLogin");
 	}
 
-	public void addToCart(String name, int req_Quantity) throws InsufficientStockException  {
+	public void addToCart(String name, int req_Quantity) throws InsufficientStockException, UnAuthorizedUserException {
 		if (customer.isLogginStatus() == true) {
 			Product aProduct = viewByProductName(name);
 			if (aProduct.getInventoryQuantity() < req_Quantity)
 				throw new InsufficientStockException("Product Out of stock or trying placing with less Quantity ");
 			else
 				cartService.addItemToCustomerCart(aProduct, req_Quantity);
-		}
-		else {
-			System.out.println("Access... Denied..only Log in User can add To cart");
-		}
+		} else 
+			throw new UnAuthorizedUserException("Access... Denied..only Log in User can add To cart");
+			
+			
 	}
 
 	public void viewCart() {
-		cartService.viewCart();
+		try {
+			cartService.viewCart();
+		} catch (InsufficientStockException e) {
+			System.err.println(e);
+			e.printStackTrace();
+		} catch (ProductNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
-      
+	
+	public void removeProdFromCart(int productId) {   
+		cartService.removeProductFromCart(productId);
+	}     
+	
+	public void updateCartItems(int _productId , int _newQuantity) throws InsufficientStockException {
+		cartService.updateCartItems(_productId, _newQuantity);
+			
+		 
+		
+	}
+
 	public void placeOrder() {
 		cartService.placeOrder();
 
-	}  
+	}
 	
-	public void clearCart() {
-		cartService.clearcart();
+	
+
+	public void cancelOrder(int orderId) {
+
+		try {
+			orderService.cancelOrder(orderId);
+		} catch (ProductNotFoundException e) {
+
+		} catch (InvalidOrderIdException e) {
+			System.err.println(e);
+			;
+		}
+
 	}
 
 	public void adminViewAllOrder() {
@@ -121,19 +157,19 @@ public class CustomerService {
 
 	public void viewMyOrders() {
 		cartService.viewAllOrders();
-	}    
-	
-	public void updateProduct(String pName,int price) {
-		if(customer.isAdminStatus() == true) {
+	}
+
+	public void updateProduct(String pName, int price) {
+		if (customer.isAdminStatus() == true) {
 			productService.updateProductPrice(pName, price);
 		}
 	}
+
 	public void deleteProduct(String pName) {
-		if(customer.isAdminStatus() == true) {
+		if (customer.isAdminStatus() == true) {
 			productService.deleteProduct(pName);
 		}
 	}
-	
 
 	public CartService getCartService() {
 		return cartService;

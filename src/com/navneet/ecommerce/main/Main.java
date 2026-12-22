@@ -61,7 +61,7 @@ public class Main {
 				}
 			} catch (NumberFormatException e) {
 				
-				System.err.println( "Er input a valid Integer no 1 or 2 or 3");
+				System.err.println( e + "Er input a valid Integer no 1 or 2 or 3");
 			}
 		}
 	

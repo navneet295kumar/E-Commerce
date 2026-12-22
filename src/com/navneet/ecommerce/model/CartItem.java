@@ -59,7 +59,7 @@ public class CartItem {
 
 	@Override
 	public String toString() {
-		return "\n" + "CartItem [productId=" + productId + ", productName=" + productName + ", price=" + price + ", quantity="
+		return "\n" + "********CartItem [productId=" + productId + ", productName=" + productName + ", price=" + price + ", quantity="
 				+ quantity + ", total_price=" + total_price + "]";
 	}    
 	
