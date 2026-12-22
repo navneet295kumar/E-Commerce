@@ -31,16 +31,13 @@ public class ProductService {
 
 	}
 
-	public Product viewByName(String name) {
+	public Product viewByName(String name) throws ProductNotFoundException {
 
-		try {
+		
 			return ProductRepos.getProductsByName(name);
 
-		} catch (ProductNotFoundException e) {
-			System.err.println(e);
-			;
-		}
-		return null;
+		
+		
 
 	}
 
@@ -55,7 +52,7 @@ public class ProductService {
 
 	}
 
-	public void updateProductPrice(String name, int newPrice) {
+	public void updateProductPrice(String name, int newPrice) throws ProductNotFoundException {
 		Product product = viewByName(name);
 	//	System.out.println("updating the price for this :" + product.getProductName() + "whose existing price is" + product.getPrice()  );
 		ProductRepos.updateProductPrice(product.getProductName(), newPrice);

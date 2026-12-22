@@ -3,6 +3,7 @@ package com.navneet.ecommerce.main;
 import java.util.Random;
 import java.util.Scanner;
 
+import com.navneet.ecommerce.exception.ProductNotFoundException;
 import com.navneet.ecommerce.exception.UnAuthorizedUserException;
 import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
@@ -64,7 +65,7 @@ public class Admin_Menu {
 					String name = sc1.nextLine();
 					try {
 						System.out.println(admin.getCustomerService().viewByProductName(name));
-					} catch (UnAuthorizedUserException e) {
+					} catch (UnAuthorizedUserException | ProductNotFoundException e) {
 						System.err.println(e.getMessage());
 					}
 					break;
@@ -75,7 +76,7 @@ public class Admin_Menu {
 					try {
 						System.out.println(admin.getCustomerService().viewByProductName(pName));
 					    System.out.println("\n ******** admin you are trying to update the above product ");
-					} catch (UnAuthorizedUserException e) {
+					} catch (UnAuthorizedUserException | ProductNotFoundException e) {
 						System.err.println(e.getMessage());
 					}
 					System.out.println("Provide new Price for this Product");
@@ -108,7 +109,7 @@ public class Admin_Menu {
 				default:
 					break;
 				}
-			} catch (NumberFormatException e) {
+			} catch (NumberFormatException | ProductNotFoundException e) {
 				System.err.println(e);
 			}
 		}

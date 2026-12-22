@@ -7,6 +7,7 @@ import javax.naming.InsufficientResourcesException;
 
 import com.navneet.ecommerce.exception.CustomerNotFoundException;
 import com.navneet.ecommerce.exception.InsufficientStockException;
+import com.navneet.ecommerce.exception.ProductNotFoundException;
 import com.navneet.ecommerce.exception.UnAuthorizedUserException;
 import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
@@ -101,7 +102,7 @@ public class Customer_Menu {
 					Product product = null;
 					try {
 						product = customer.getCustomerService().viewByProductName(pName);
-					} catch (UnAuthorizedUserException e) {
+					} catch (UnAuthorizedUserException | ProductNotFoundException e) {
 						System.err.println(e.getMessage());
 						continue;
 					}
@@ -113,7 +114,12 @@ public class Customer_Menu {
 						int quantity = Integer.parseInt(sc4.nextLine());
 						try {
 							try {
-								customer.getCustomerService().addToCart(pName, quantity);
+								try {
+									customer.getCustomerService().addToCart(pName, quantity);
+								} catch (ProductNotFoundException e) {
+									// TODO Auto-generated catch block
+									e.printStackTrace();
+								}
 							} catch (UnAuthorizedUserException e) {
 								System.err.println(e.getMessage());
 							}
@@ -134,7 +140,12 @@ public class Customer_Menu {
 
 					try {
 						try {
-							customer.getCustomerService().addToCart(pName1, quantity);
+							try {
+								customer.getCustomerService().addToCart(pName1, quantity);
+							} catch (ProductNotFoundException e) {
+								// TODO Auto-generated catch block
+								e.printStackTrace();
+							}
 						} catch (UnAuthorizedUserException e) {
 							System.err.println(e.getMessage());
 						}

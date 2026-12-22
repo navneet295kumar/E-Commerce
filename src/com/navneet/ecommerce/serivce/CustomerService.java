@@ -69,7 +69,7 @@ public class CustomerService {
 
 	}
 
-	public Product viewByProductName(String name) throws UnAuthorizedUserException {
+	public Product viewByProductName(String name) throws UnAuthorizedUserException, ProductNotFoundException {
 		Product aProduct;
 		if (customer.isLogginStatus() == true || customer.isAdminStatus() == true) {
 			aProduct = productService.viewByName(name);
@@ -86,9 +86,10 @@ public class CustomerService {
 			System.err.println("Access... Denied..doLogin");
 	}
 
-	public void addToCart(String name, int req_Quantity) throws InsufficientStockException, UnAuthorizedUserException {
+	public void addToCart(String name, int req_Quantity) throws InsufficientStockException, UnAuthorizedUserException, ProductNotFoundException {
 		if (customer.isLogginStatus() == true) {
 			Product aProduct = viewByProductName(name);
+
 			if (aProduct.getInventoryQuantity() < req_Quantity)
 				throw new InsufficientStockException("Product Out of stock or trying placing with less Quantity ");
 			else
@@ -154,14 +155,14 @@ public class CustomerService {
 	}
 
 	public void viewMyOrders() {
-		if (customer.isAdminStatus() == true)
+		if (customer.isLogginStatus() == true)
 			cartService.viewAllOrders();
 		else
 			System.err.println("Acess.. Denied Do Login");
 
 	}
 
-	public void updateProduct(String pName, int price) {
+	public void updateProduct(String pName, int price) throws ProductNotFoundException {
 		if (customer.isAdminStatus() == true) {
 			productService.updateProductPrice(pName, price);
 		}
