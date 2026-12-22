@@ -19,32 +19,31 @@ public class ProductService {
 		print(ProductRepos.getProducts());
 	}
 
-	
 	public Product viewById(int id) {
-		
+
 		try {
-		  return ProductRepos.getProductsbyId(id);
+			return ProductRepos.getProductsbyId(id);
 
 		} catch (ProductNotFoundException e) {
 			e.printStackTrace();
 		}
 		return null;
-      
+
 	}
 
 	public Product viewByName(String name) {
-		
+
 		try {
 			return ProductRepos.getProductsByName(name);
-			
+
 		} catch (ProductNotFoundException e) {
-			System.err.println(e);;
+			System.err.println(e);
+			;
 		}
 		return null;
 
 	}
 
-	
 	public void viewByCategory(String category) {
 		List<Product> product;
 		try {
@@ -57,8 +56,9 @@ public class ProductService {
 	}
 
 	public void updateProductPrice(String name, int newPrice) {
-		
-		ProductRepos.updateProductPrice(name, newPrice);
+		Product product = viewByName(name);
+	//	System.out.println("updating the price for this :" + product.getProductName() + "whose existing price is" + product.getPrice()  );
+		ProductRepos.updateProductPrice(product.getProductName(), newPrice);
 
 	}
 

@@ -79,7 +79,7 @@ public class Customer_Menu {
 
 					break;
 				case 4:
-					System.out.println("****Enter product name to search***** ");
+					System.out.println("Provide Product Name starting with.... & start search");
 
 					String pName = sc4.nextLine();
 					Product product = null;

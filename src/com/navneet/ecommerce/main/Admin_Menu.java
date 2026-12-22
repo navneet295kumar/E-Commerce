@@ -59,7 +59,7 @@ public class Admin_Menu {
 					}
 					break;
 				case 3:
-					System.out.println("Enter Product name to search");
+					System.out.println("Provide Product Name starting with .... to initiate search..");
 					String name = sc1.nextLine();
 					try {
 						System.out.println(admin.getCustomerService().viewByProductName(name));
@@ -68,12 +68,24 @@ public class Admin_Menu {
 					}
 					break;
 				case 4:
-					System.out.println("Updating Product Price through Name");
-					System.out.println("Enter Product Name");
+					System.out.println("Admin Enter the Product Name to Update its Price");
+					System.out.println("Provide Product Name starting with....");
 					String pName = sc1.nextLine();
-					System.out.println("Enter new Price for this Product");
+					try {
+						System.out.println(admin.getCustomerService().viewByProductName(pName));
+					    System.out.println("\n ******** admin you are trying to update the above product ");
+					} catch (UnAuthorizedUserException e) {
+						System.err.println(e.getMessage());
+					}
+					System.out.println("Provide new Price for this Product");
 					int newPrice = Integer.parseInt(sc1.nextLine());
 					admin.getCustomerService().updateProduct(pName, newPrice);
+					try {
+						System.out.println("\n **** Price Updated Successfully"+ "\n" +admin.getCustomerService().viewByProductName(pName));
+					} catch (UnAuthorizedUserException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
 					break;
 				case 5:
 					System.out.println("Delete Product through Name");
