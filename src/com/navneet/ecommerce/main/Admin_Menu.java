@@ -40,7 +40,7 @@ public class Admin_Menu {
 					String prodName = sc1.nextLine();
 					System.out.println("Input category");
 					String category = sc1.nextLine();
-					System.out.println("Input mobileNo");
+					System.out.println("Input price");
 					double price = Double.parseDouble(sc1.nextLine());
 					System.out.println("Input quantity");
 					int quantity = Integer.parseInt(sc1.nextLine());
@@ -49,6 +49,7 @@ public class Admin_Menu {
 
 					Product newProduct = new Product(prodId, prodName, category, price, quantity, brand);
 					admin.getCustomerService().addProduct(newProduct);
+					System.out.println("NewProduct added successfully " + newProduct);
 					break;
 				case 2:
 					System.out.println("Viewing all available Products");

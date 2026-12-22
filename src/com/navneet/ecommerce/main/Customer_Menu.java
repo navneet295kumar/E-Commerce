@@ -52,6 +52,22 @@ public class Customer_Menu {
 					String address = sc4.nextLine();
 					Customer newCustomer = new Customer(cusId, cusName, email, mobileNo, address);
 					CustomerService.register(newCustomer);
+					System.out.println("\n"+ newCustomer.getName() + " Registered success next Login to Continue your CustomerId : " +  newCustomer.getCustomerId());
+					System.out.println("Press L to continue LOGIN");
+					String continueLogin = sc4.nextLine();
+					if (continueLogin.equalsIgnoreCase("L")) {
+						System.out.println("Enter Customer Id: ");
+						int id = Integer.parseInt(sc4.nextLine());
+						System.out.println("Enter Customer Name");
+						String name = sc4.nextLine();
+						try {
+							CustomerService.doLogin(id, name);
+						} catch (CustomerNotFoundException e) {
+
+							System.err.println(e.getMessage());
+						}
+
+					}
 					break;
 				case 2:
 					System.out.println("*********Customer Login********");
@@ -65,12 +81,12 @@ public class Customer_Menu {
 						customer = CustomerService.doLogin(id, name);
 					} catch (CustomerNotFoundException e) {
 
-						e.printStackTrace();
+						System.err.println(e);
 					}
 
 					break;
 				case 3:
-					System.out.println("*******Display All Products*********");
+					// System.out.println("*******Display All Products*********");
 					try {
 						customer.getCustomerService().viewAllProduct();
 					} catch (UnAuthorizedUserException e) {
@@ -87,6 +103,7 @@ public class Customer_Menu {
 						product = customer.getCustomerService().viewByProductName(pName);
 					} catch (UnAuthorizedUserException e) {
 						System.err.println(e.getMessage());
+						continue;
 					}
 					System.out.println(product);
 					System.out.println("Type Y to ADD : " + product.getProductName() + " to your cart");
@@ -100,10 +117,11 @@ public class Customer_Menu {
 							} catch (UnAuthorizedUserException e) {
 								System.err.println(e.getMessage());
 							}
-							System.out.println(customer.getName() + "  "+  product.getProductName() + " has been successfully added to Cart" );
+							System.out.println(customer.getName() + "  " + product.getProductName()
+									+ " has been successfully added to Cart");
 						} catch (InsufficientStockException e) {
 							System.out.println(e.getMessage());
-							
+
 						}
 					}
 					break;
@@ -129,24 +147,25 @@ public class Customer_Menu {
 
 					break;
 				case 6:
-					System.out.println("*******" + customer.getName() + " item present in yor cart***");
-					customer.getCustomerService().viewCart();    
-					
+					// System.out.println("*******" + customer.getName() + " item present in yor
+					// cart***");
+					customer.getCustomerService().viewCart();
+
 					System.out.println("Enter U to update your cartList");
 					String updateCart = sc4.nextLine();
 					if (updateCart.equals("U")) {
 						System.out.println("Enter Product_id");
 						int _productId = Integer.parseInt(sc4.nextLine());
 						System.out.println("Enter newQUantity for this Product");
-						int _quantity = Integer.parseInt(sc4.nextLine());   
+						int _quantity = Integer.parseInt(sc4.nextLine());
 						try {
 							customer.getCustomerService().updateCartItems(_productId, _quantity);
 							System.out.println(customer.getName() + " items in your cartList has been updated..");
 						} catch (InsufficientStockException e) {
 							// TODO Auto-generated catch block
-						System.err.println(e.getMessage());
+							System.err.println(e.getMessage());
 						}
-						
+
 					}
 
 					break;
@@ -156,12 +175,13 @@ public class Customer_Menu {
 					customer.getCustomerService().removeProdFromCart(productId);
 					break;
 				case 8:
-					System.out.println("*******Order Placed Successfully********");
+					// System.out.println("*******Order Placed Successfully********");
 					customer.getCustomerService().placeOrder();
 
 					break;
 				case 9:
-					System.out.println("**********" + customer.getName() + " : here is all your Orders******* ");
+					// System.out.println("**********" + customer.getName() + " : here is all your
+					// Orders******* ");
 					customer.getCustomerService().viewMyOrders();
 					break;
 				case 10:

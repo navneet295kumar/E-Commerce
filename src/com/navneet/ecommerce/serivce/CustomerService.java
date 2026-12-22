@@ -25,7 +25,6 @@ public class CustomerService {
 		this.setCartService(new CartService(cus));
 	}
 
-
 	public void addProduct(Product p) {
 		if (customer.isAdminStatus() == true)
 			productService.addProduct(p);
@@ -49,15 +48,9 @@ public class CustomerService {
 
 	public static Customer doLogin(int id, String name) throws CustomerNotFoundException {
 		Customer cus = customerRepos.verifyUser(id, name);
-		if (cus != null) {
-			System.out.println(name + " Logged in successfully");
-
-			cus.setLogginStatus(true);
-			return cus;
-
-		} else {
-			throw new CustomerNotFoundException("No customer found..");
-		}
+		System.out.println(name + " Logged in successfully");
+		cus.setLogginStatus(true);
+		return cus;
 	}
 
 	public void viewAllProduct() throws UnAuthorizedUserException {
@@ -65,7 +58,7 @@ public class CustomerService {
 			productService.viewAll();
 		else
 			throw new UnAuthorizedUserException("Access... Denied..doLogin");
-			
+
 	}
 
 	public void viewByProductId(int id) throws UnAuthorizedUserException {
@@ -73,7 +66,7 @@ public class CustomerService {
 			productService.viewById(id);
 		else
 			throw new UnAuthorizedUserException("Access... Denied..doLogin");
-		
+
 	}
 
 	public Product viewByProductName(String name) throws UnAuthorizedUserException {
@@ -83,9 +76,7 @@ public class CustomerService {
 			return aProduct;
 		} else
 			throw new UnAuthorizedUserException("Access... Denied..doLogin");
-		
 
-		
 	}
 
 	public void viewByCategory(String category) {
@@ -102,10 +93,9 @@ public class CustomerService {
 				throw new InsufficientStockException("Product Out of stock or trying placing with less Quantity ");
 			else
 				cartService.addItemToCustomerCart(aProduct, req_Quantity);
-		} else 
+		} else
 			throw new UnAuthorizedUserException("Access... Denied..only Log in User can add To cart");
-			
-			
+
 	}
 
 	public void viewCart() {
@@ -119,35 +109,43 @@ public class CustomerService {
 			e.printStackTrace();
 		}
 	}
-	
-	public void removeProdFromCart(int productId) {   
-		cartService.removeProductFromCart(productId);
-	}     
-	
-	public void updateCartItems(int _productId , int _newQuantity) throws InsufficientStockException {
-		cartService.updateCartItems(_productId, _newQuantity);
-			
-		 
-		
+
+	public void removeProdFromCart(int productId) {
+		if (customer.isLogginStatus() == true)
+			cartService.removeProductFromCart(productId);
+		else {
+			System.err.println("Acess.. Denied Do Login");
+		}
+	}
+
+	public void updateCartItems(int _productId, int _newQuantity) throws InsufficientStockException {
+		if (customer.isLogginStatus() == true)
+			cartService.updateCartItems(_productId, _newQuantity);
+		else
+			System.err.println("Acess.. Denied Do Login");
+
 	}
 
 	public void placeOrder() {
-		cartService.placeOrder();
+		if (customer.isLogginStatus() == true)
+			cartService.placeOrder();
+		else
+			System.err.println("Acess.. Denied Do Login");
 
 	}
-	
-	
 
 	public void cancelOrder(int orderId) {
+		if (customer.isLogginStatus() == true)
+			try {
+				orderService.cancelOrder(orderId);
+			} catch (ProductNotFoundException e) {
 
-		try {
-			orderService.cancelOrder(orderId);
-		} catch (ProductNotFoundException e) {
+			} catch (InvalidOrderIdException e) {
+				System.err.println(e);
 
-		} catch (InvalidOrderIdException e) {
-			System.err.println(e);
-			;
-		}
+			}
+		else
+			System.err.println("Acess.. Denied Do Login");
 
 	}
 
@@ -156,7 +154,11 @@ public class CustomerService {
 	}
 
 	public void viewMyOrders() {
-		cartService.viewAllOrders();
+		if (customer.isAdminStatus() == true)
+			cartService.viewAllOrders();
+		else
+			System.err.println("Acess.. Denied Do Login");
+
 	}
 
 	public void updateProduct(String pName, int price) {
