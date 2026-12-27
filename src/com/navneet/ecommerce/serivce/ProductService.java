@@ -1,11 +1,8 @@
 package com.navneet.ecommerce.serivce;
 
-import java.beans.Customizer;
-import java.util.Iterator;
 import java.util.List;
 
 import com.navneet.ecommerce.exception.ProductNotFoundException;
-import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
 import com.navneet.ecommerce.repository.ProductRepos;
 
@@ -16,18 +13,17 @@ public class ProductService {
 	}
 
 	public void viewAll() {
-		print(ProductRepos.getProducts());
+	//	print(ProductRepos.getProducts());
+		System.out.println("**********List of All Available Products..");
+		System.out.println(ProductRepos.getProducts());
 	}
 
-	public Product viewById(int id) {
+	public Product viewById(int id) throws ProductNotFoundException {
 
-		try {
+		
 			return ProductRepos.getProductsbyId(id);
 
-		} catch (ProductNotFoundException e) {
-			e.printStackTrace();
-		}
-		return null;
+		
 
 	}
 
@@ -64,9 +60,8 @@ public class ProductService {
 	}
 
 	public void print(List<Product> p) {
-		Iterator itr = p.iterator();
-		while (itr.hasNext()) {
-			System.out.println(itr.next());
+		for(int i=0; i<p.size(); i++) {
+			System.out.println(p);
 		}
 	}
 

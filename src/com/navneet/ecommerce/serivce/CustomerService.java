@@ -1,24 +1,28 @@
 package com.navneet.ecommerce.serivce;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Random;
 
 import com.navneet.ecommerce.exception.CustomerNotFoundException;
 import com.navneet.ecommerce.exception.InsufficientStockException;
+import com.navneet.ecommerce.exception.InvalidOTPException;
 import com.navneet.ecommerce.exception.InvalidOrderIdException;
 import com.navneet.ecommerce.exception.ProductNotFoundException;
 import com.navneet.ecommerce.exception.UnAuthorizedUserException;
 import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
-import com.navneet.ecommerce.repository.CustomerRepos;
+import com.navneet.ecommerce.repository.CustomerReposSerivce;
 
 public class CustomerService {
 
 	private Customer customer;
 	private CartService cartService;
-	private static CustomerRepos customerRepos = new CustomerRepos();
+	private static CustomerReposSerivce customerReposService = new CustomerReposSerivce();
 	private static ProductService productService = new ProductService();
 	private static OrderService orderService = new OrderService();
+	private static Map<Integer, Integer> map_Customer_Otp = new HashMap<Integer, Integer>();
 
 	public CustomerService(Customer cus) {
 		this.customer = cus;
@@ -33,12 +37,12 @@ public class CustomerService {
 	}
 
 	public static void register(Customer customer) {
-		customerRepos.addCustomer(customer);
+		customerReposService.addCustomer(customer);
 	}
 
 	public void viewAllCustomer() {
 		if (customer.isAdminStatus() == true) {
-			Map<Integer, Customer> customers = customerRepos.viewAll();
+			Map<Integer, Customer> customers = customerReposService.viewAll();
 
 			for (Entry<Integer, Customer> entry : customers.entrySet()) {
 				System.out.println(entry.getValue());
@@ -47,34 +51,49 @@ public class CustomerService {
 	}
 
 	public static Customer doLogin(int id, String name) throws CustomerNotFoundException {
-		Customer cus = customerRepos.verifyUser(id, name);
+		Customer cus = customerReposService.verifyUser(id, name);
 		System.out.println(name + " Logged in successfully");
 		cus.setLogginStatus(true);
 		return cus;
 	}
 
-	public void viewAllProduct() throws UnAuthorizedUserException {
-		if (customer.isLogginStatus() == true || customer.isAdminStatus() == true)
-			productService.viewAll();
-		else
-			throw new UnAuthorizedUserException("Access... Denied..doLogin");
+	public static int forgotPassword(int customer_id) throws CustomerNotFoundException {
+		if (!customerReposService.verifyCustomerId(customer_id))
+			throw new CustomerNotFoundException("Invalid Customer Id");
+
+		else {
+			int otp = new Random().nextInt(10000);
+			map_Customer_Otp.put(customer_id, otp);
+			return otp;
+		}
 
 	}
 
-	public void viewByProductId(int id) throws UnAuthorizedUserException {
+	public static void verifyOTP(int customer_Id, int otp) throws InvalidOTPException {
+		if (!(map_Customer_Otp.get(customer_Id) == otp)) {
+			throw new InvalidOTPException("Invalid Otp");
+		}
+	}
+
+	public static void changePassword(int customer_Id, String _name) {
+
+		customerReposService.changePassword(customer_Id, _name);
+	}
+
+	public void viewAllProduct() {
+		productService.viewAll();
+
+	}
+
+	public Product viewByProductName(String name) throws ProductNotFoundException {
+		return productService.viewByName(name);
+
+	}
+
+	public void viewByProductId(int id) throws UnAuthorizedUserException, ProductNotFoundException {
 		if (customer.isLogginStatus() == true)
 			productService.viewById(id);
 		else
-			throw new UnAuthorizedUserException("Access... Denied..doLogin");
-
-	}
-
-	public Product viewByProductName(String name) throws UnAuthorizedUserException, ProductNotFoundException {
-		Product aProduct;
-		if (customer.isLogginStatus() == true || customer.isAdminStatus() == true) {
-			aProduct = productService.viewByName(name);
-			return aProduct;
-		} else
 			throw new UnAuthorizedUserException("Access... Denied..doLogin");
 
 	}
@@ -86,7 +105,8 @@ public class CustomerService {
 			System.err.println("Access... Denied..doLogin");
 	}
 
-	public void addToCart(String name, int req_Quantity) throws InsufficientStockException, UnAuthorizedUserException, ProductNotFoundException {
+	public void addToCart(String name, int req_Quantity)
+			throws InsufficientStockException, UnAuthorizedUserException, ProductNotFoundException {
 		if (customer.isLogginStatus() == true) {
 			Product aProduct = viewByProductName(name);
 
@@ -119,7 +139,8 @@ public class CustomerService {
 		}
 	}
 
-	public void updateCartItems(int _productId, int _newQuantity) throws InsufficientStockException {
+	public void updateCartItems(int _productId, int _newQuantity)
+			throws InsufficientStockException, ProductNotFoundException {
 		if (customer.isLogginStatus() == true)
 			cartService.updateCartItems(_productId, _newQuantity);
 		else

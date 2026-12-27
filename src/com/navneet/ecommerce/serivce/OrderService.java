@@ -1,10 +1,7 @@
 package com.navneet.ecommerce.serivce;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 
 import com.navneet.ecommerce.exception.InsufficientStockException;
 import com.navneet.ecommerce.exception.InvalidOrderIdException;
@@ -22,15 +19,23 @@ public class OrderService {
 
 	Customer customer;
 
-	public void viewAllOrders() {
+	public void viewAllOrders(Customer customer) { 
+		this.customer = customer;
+		if(customer.isLogginStatus() == true) {
 		List<Order> orderList = orderRepos.allOrders();
-		if (customer.isLogginStatus() == true) {
+		
+		if (!orderList.isEmpty() ) {
 			for (int i = 0; i < orderList.size(); i++) {
 				if (orderList.get(i).getCustomerId() == customer.getCustomerId())
 					System.out.println(orderList.get(i));
 			}
 		}
-
+		else 
+			System.err.println(customer.getName() + " -> you have not placed any Orders");
+		}
+		else 
+			System.err.println("Access.. Denied");
+		
 	}
 
 	public void adminviewAllOrders() {
@@ -61,8 +66,8 @@ public class OrderService {
 		}
 		/*
 		 * we copy _cartList to orderCartList before doing _cartlist.clear(), if store
-		 * _cartList reference in order object than clearing _cart with erase cart
-		 * detail inside order object
+		 * _cartList reference in order object than clearing _cart will erase cart
+		 * detail inside order object 
 		 */
 		List<CartItem> orderCartList = new ArrayList<>(_cartList); // -> we copy in another List
 
@@ -70,9 +75,10 @@ public class OrderService {
 		orderRepos.add(order); // -> Persisting orders in my Repository
 
 		this.customer = c;
-
+     
 		_cartList.clear(); // -> finally clearing the cart
-
+		System.out.println(order);
+		System.out.println("\n -------" + c.getName() +" your Order placed successfully.....");
 	}
 
 	public void cancelOrder(int orderId) throws ProductNotFoundException, InvalidOrderIdException {

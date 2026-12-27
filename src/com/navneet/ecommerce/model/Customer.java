@@ -6,7 +6,7 @@ public class Customer {
 
 	private int customerId;
 	private String name;
-    private boolean adminStatus = false;
+	private boolean adminStatus = false;
 	private boolean logginStatus = false;
 
 	private String email;
@@ -57,7 +57,9 @@ public class Customer {
 	public String getName() {
 		return name;
 	}
-
+	 public void setName(String name) {
+			this.name = name;
+		}
 	public boolean isAdminStatus() {
 		return adminStatus;
 	}

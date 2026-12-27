@@ -3,20 +3,23 @@ package com.navneet.ecommerce.main;
 import java.util.Random;
 import java.util.Scanner;
 
+import com.navneet.ecommerce.dataBase.MangoDBdataBase;
+import com.navneet.ecommerce.dataBase.MySqlDatabase;
 import com.navneet.ecommerce.exception.ProductNotFoundException;
-import com.navneet.ecommerce.exception.UnAuthorizedUserException;
 import com.navneet.ecommerce.model.Customer;
 import com.navneet.ecommerce.model.Product;
+import com.navneet.ecommerce.repository.CustomerReposSerivce;
 
 public class Admin_Menu {
 
-	public static void start() {
+	public static void start(Scanner _sc1) {
 
 		Customer admin = new Customer(105, "Rohit Gupta", "rohit@example.com", "9000000005", "Bangalore");
 		admin.setAdminStatus(true);
 		boolean running = true;
 		while (running) {
 			System.out.println("\n********ADMIN**********");
+			System.out.println("0. Change DataBase in Use");
 			System.out.println("1. Add Product");
 			System.out.println("2. View Product");
 			System.out.println("3. Search Product");
@@ -25,14 +28,25 @@ public class Admin_Menu {
 			System.out.println("6. View Customers");
 			System.out.println("7. View All Order");
 			System.out.println("8. Exit");
-			System.out.println("Enter your choice :");
+			System.out.println("\nEnter your choice :");
 
-			Scanner sc1 = new Scanner(System.in);
+			Scanner sc1 = _sc1;
 
 			try {
 				int input = Integer.parseInt(sc1.nextLine());
 
 				switch (input) {
+				case 0:
+					System.out.println(
+							"Press 'M' to switch DB from default MySQL in use to MangoDB or 'S' to continue or switch back MySQL ");
+					String switchDB = sc1.nextLine();
+					if (switchDB.equalsIgnoreCase("M"))
+						CustomerReposSerivce.setDataBase(new MangoDBdataBase());
+					if (switchDB.equalsIgnoreCase("S"))
+						CustomerReposSerivce.setDataBase(new MySqlDatabase());
+						LoadStatic.customer_data();
+
+					break;
 				case 1:
 					System.out.println("*******Adding new Products**********");
 					Random random = new Random();
@@ -54,18 +68,14 @@ public class Admin_Menu {
 					break;
 				case 2:
 					System.out.println("Viewing all available Products");
-					try {
-						admin.getCustomerService().viewAllProduct();
-					} catch (UnAuthorizedUserException e) {
-						System.err.println(e.getMessage());
-					}
+					admin.getCustomerService().viewAllProduct();
 					break;
 				case 3:
-					System.out.println("Provide Product Name starting with .... to initiate search..");
+					System.out.println("Search Product Name starting with any alphabet...");
 					String name = sc1.nextLine();
 					try {
 						System.out.println(admin.getCustomerService().viewByProductName(name));
-					} catch (UnAuthorizedUserException | ProductNotFoundException e) {
+					} catch (ProductNotFoundException e) {
 						System.err.println(e.getMessage());
 					}
 					break;
@@ -75,19 +85,15 @@ public class Admin_Menu {
 					String pName = sc1.nextLine();
 					try {
 						System.out.println(admin.getCustomerService().viewByProductName(pName));
-					    System.out.println("\n ******** admin you are trying to update the above product ");
-					} catch (UnAuthorizedUserException | ProductNotFoundException e) {
+						System.out.println("\n ******** admin you are trying to update the above product ");
+					} catch (ProductNotFoundException e) {
 						System.err.println(e.getMessage());
 					}
 					System.out.println("Provide new Price for this Product");
 					int newPrice = Integer.parseInt(sc1.nextLine());
 					admin.getCustomerService().updateProduct(pName, newPrice);
-					try {
-						System.out.println("\n **** Price Updated Successfully"+ "\n" +admin.getCustomerService().viewByProductName(pName));
-					} catch (UnAuthorizedUserException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
+					System.out.println("\n **** Price Updated Successfully" + "\n"
+							+ admin.getCustomerService().viewByProductName(pName));
 					break;
 				case 5:
 					System.out.println("Delete Product through Name");

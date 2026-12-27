@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import com.navneet.ecommerce.exception.InsufficientStockException;
 import com.navneet.ecommerce.exception.ProductNotFoundException;
@@ -17,7 +16,6 @@ import com.navneet.ecommerce.repository.ProductRepos;
 public class CartService {
 
 	private Customer customer;
-	private Map<Product, Integer> productInCartList = new HashMap<>();
 	private List<CartItem> cartList = new ArrayList<CartItem>();
 	private Map<Integer, List<CartItem>> customerCart = new HashMap<>();
 	private OrderService orderService = new OrderService();
@@ -31,28 +29,40 @@ public class CartService {
 	/*
 	 * ADD PRODUCT TO CUSTOMER CART and Earlier i was reducing product inventory
 	 * quantity here in cartList , but its not a good practice to decrease inventory
-	 * before the order is placed So i decided to maintain a HashMap for storing
-	 * Product as key and quantity as value
+	 * before the order is placed So 
 	 */
 	public void addItemToCustomerCart(Product p, int quantity) {
-		productInCartList.put(p, quantity); // -> Hash Map
-		// p.setQuantity(p.getQuantity() - quantity);it was decreasing product in
-		// inventory at cart level
-		CartItem item = new CartItem(p.getProductId(), p.getProductName(), p.getPrice(), quantity);
-		cartList.add(item);
-		customerCart.put(customer.getCustomerId(), cartList);
+		if (customer.isLogginStatus() == true) {
+			// p.setQuantity(p.getQuantity() - quantity);it was decreasing product in
+			// inventory at cart level
+			for (CartItem item : cartList) {
+				if (item.getProductId() == p.getProductId()) {
+					item.setQuantity(item.getQuantity() + quantity);
+					return;
+				}
+			}
+			
+			CartItem item = new CartItem(p.getProductId(), p.getProductName(), p.getPrice(), quantity);
+			cartList.add(item);
+			customerCart.put(customer.getCustomerId(), cartList);
+		} else
+			System.err.println("Access... denied do Login");
 
 	}
 
 	public void viewCart() throws InsufficientStockException, ProductNotFoundException {
-		System.out.println();
-		System.out.println(customer.getName() + " your cart list ");
-		for (Entry<Integer, List<CartItem>> entry : customerCart.entrySet()) {
+		if (customer.isLogginStatus() == true) {
+			System.out.println();
+			System.out.println(customer.getName() + " your cart list ");
+			for (Entry<Integer, List<CartItem>> entry : customerCart.entrySet()) {
 
-			System.out.println(entry.getValue());
-		}
-		reVerifyCartItems();
-        
+				System.out.println(entry.getValue());
+			}
+			reVerifyCartItems();
+
+		} else
+			System.err.println("Access... denied do Login");
+
 	}
 
 	public void reVerifyCartItems() throws ProductNotFoundException {
@@ -64,19 +74,26 @@ public class CartService {
 			int inventoryQuant = product.getInventoryQuantity();
 			if (inventoryQuant < orderQuant)
 				System.err.println("Product is out of stock  remove " + product.getProductName() + " from the cart");
-		}    	
-	}    
-	
-	public void updateCartItems(int _productId , int newQuantity) throws InsufficientStockException {
-		for (int i = 0; i < cartList.size(); i++) {
-		 if(cartList.get(i).getProductId() == _productId) {
-			 if (productService.viewById(_productId).getInventoryQuantity() < newQuantity)
-					throw new InsufficientStockException("Product Out of stock or trying placing with less Quantity ");
-		 }
-			 cartList.get(i).setQuantity(newQuantity);
-			
 		}
-		
+	}
+
+	public void updateCartItems(int _productId, int newQuantity)
+			throws InsufficientStockException, ProductNotFoundException {
+		Product product = null;
+		for (int i = 0; i < cartList.size(); i++) {
+			if (cartList.get(i).getProductId() == _productId) {
+				product = productService.viewById(_productId);
+				if (product.getInventoryQuantity() < newQuantity)
+					throw new InsufficientStockException("Product Out of stock or trying placing with less Quantity ");
+			}
+			if(newQuantity == 0)
+				removeProductFromCart(_productId);
+			else
+			product.setInventoryQuantity(newQuantity);
+				
+
+		}
+
 	}
 
 	public void removeProductFromCart(int productId) {
@@ -90,21 +107,23 @@ public class CartService {
 	 * Method for Placing Order
 	 */
 	public void placeOrder() {
+		if (!cartList.isEmpty())
+			try {
+				orderService.placeOrder(customer, cartList);
+			} catch (ProductNotFoundException e) {
 
-		try {
-			orderService.placeOrder(customer, cartList);
-		} catch (ProductNotFoundException e) {
+				System.err.println(e.getMessage());
+			} catch (InsufficientStockException e) {
 
-			System.err.println(e.getMessage());
-		} catch (InsufficientStockException e) {
-
-			System.err.println(e.getMessage());
-		}
+				System.err.println(e.getMessage());
+			}
+		else
+			System.out.println("Your cart list is Empty...");
 
 	}
 
 	public void viewAllOrders() {
-		orderService.viewAllOrders();
+		orderService.viewAllOrders(this.getCustomer());
 
 	}
 

@@ -1,7 +1,6 @@
 package com.navneet.ecommerce.repository;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,11 +29,11 @@ public class ProductRepos {
 	 */
 	public static Product getProductsbyId(int id) throws ProductNotFoundException {
 
-		Iterator itr = products.iterator();
-		while (itr.hasNext()) {
-			Product p = (Product) itr.next();
-			if (p.getProductId() == id)
-				return p;
+		Product product;
+		for (int i = 0; i < products.size(); i++) {
+			product = products.get(i);
+			if (product.getProductId() == id)
+				return product;
 		}
 		throw new ProductNotFoundException("No such Product exist by that Id");
 	}
@@ -44,13 +43,6 @@ public class ProductRepos {
 	 * if it exist else throw ProductNotFoundException
 	 */
 	public static Product getProductsByName(String productName) throws ProductNotFoundException {
-
-//		Iterator itr = products.iterator();
-//		while (itr.hasNext()) {
-//			Product p = (Product) itr.next();
-//			if (p.getProductName().equals(productName))
-//				return p;
-//		}
 
 		String prefix = productName;
 		String regex = "\\b" + Pattern.quote(prefix) + "\\w*";
@@ -72,14 +64,14 @@ public class ProductRepos {
 	 * Below method finds the list of product that matches supplied category type
 	 * and return it if it exist else throw ProductNotFoundException
 	 */
-	public static List<Product> getProductsByCategory(String category) throws ProductNotFoundException {
+	public static List<Product> getProductsByCategory(String _category) throws ProductNotFoundException {
 		List<Product> listByCategory = new ArrayList<>(); // Created a empty list
-		Iterator itr = products.iterator();
-		while (itr.hasNext()) {
-			Product p = (Product) itr.next();
-			if (p.getCategory().equals(category))
-
-				listByCategory.add(p); // appending the search result in the list
+		Product product;
+		for (int i = 0; i < products.size(); i++) {
+			product = products.get(i);
+			if (product.getCategory().equals(_category))
+		
+				listByCategory.add(product); // appending the search result in the list
 		}
 		if (!listByCategory.isEmpty())
 			return listByCategory;
